@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FloxMarket - Ownership Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Login Screen */
+        .login-container {
+            background: white;
+            padding: 50px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+        }
+
+        .logo {
+            width: 200px;
+            height: 200px;
+            margin: 0 auto 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .login-container h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+
+        .login-container p {
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .code-input {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.2em;
+            border: 2px solid #667eea;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 20px;
+            letter-spacing: 5px;
+            font-weight: bold;
+        }
+
+        .code-input:focus {
+            outline: none;
+            border-color: #764ba2;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .error-msg {
+            color: #ff4444;
+            margin-top: 15px;
+            display: none;
+        }
+
+        /* Dashboard */
+        .dashboard {
+            display: none;
+            width: 100%;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .dashboard-header {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .dashboard-header h1 {
+            color: #667eea;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            background: #00ff00;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #00ff00;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .logout-btn {
+            padding: 10px 20px;
+            background: #ff4444;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .card h2 {
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .stat-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+
+        .stat-box h3 {
+            font-size: 2.5em;
+            margin-bottom: 5px;
+        }
+
+        .stat-box p {
+            opacity: 0.9;
+            font-size: 0.95em;
+        }
+
+        .shift-item {
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .shift-item h4 {
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .shift-item p {
+            color: #666;
+            font-size: 0.9em;
+            margin: 3px 0;
+        }
+
+        .action-btn {
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 5px;
+            font-weight: bold;
+        }
+
+        .action-btn:hover {
+            background: #764ba2;
+        }
+
+        .danger-btn {
+            background: #ff4444;
+        }
+
+        .success-btn {
+            background: #00c851;
+        }
+
+        .leaderboard-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+
+        .leaderboard-rank {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #667eea;
+            min-width: 40px;
+        }
+
+        .leaderboard-name {
+            flex: 1;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .leaderboard-stats {
+            text-align: right;
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .refresh-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            font-size: 1.5em;
+            cursor: pointer;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+            transition: transform 0.2s;
+        }
+
+        .refresh-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .game-tracker {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .player-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+
+        .online-dot {
+            width: 10px;
+            height: 10px;
+            background: #00ff00;
+            border-radius: 50%;
+            box-shadow: 0 0 5px #00ff00;
+        }
+
+        .offline-dot {
+            width: 10px;
+            height: 10px;
+            background: #999;
+            border-radius: 50%;
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div class="login-container" id="loginScreen">
+        <div class="logo">
+            <img src="floxmarket_logo.png" alt="FloxMarket Logo">
+        </div>
+        <h1>🔒 FloxMarket</h1>
+        <p>Ownership Dashboard</p>
+        <input type="password" class="code-input" id="codeInput" placeholder="Enter Code" maxlength="4">
+        <button class="login-btn" onclick="checkCode()">Access Dashboard</button>
+        <p class="error-msg" id="errorMsg">❌ Invalid Code</p>
+    </div>
+
+    <!-- Dashboard -->
+    <div class="dashboard" id="dashboard">
+        <div class="dashboard-header">
+            <h1>
+                <span class="status-indicator"></span>
+                FloxMarket Dashboard
+            </h1>
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+
+        <!-- Stats Overview -->
+        <div class="dashboard-grid">
+            <div class="card">
+                <h2>📊 Live Statistics</h2>
+                <div class="stat-box">
+                    <h3 id="totalShifts">0</h3>
+                    <p>Total Shifts Completed</p>
+                </div>
+                <div class="stat-box">
+                    <h3 id="activeShifts">0</h3>
+                    <p>Currently Active</p>
+                </div>
+                <div class="stat-box">
+                    <h3 id="totalCustomers">0</h3>
+                    <p>Customers Served</p>
+                </div>
+                <div class="stat-box">
+                    <h3 id="totalSales">0 R$</h3>
+                    <p>Total Sales</p>
+                </div>
+            </div>
+
+            <!-- Active Shift -->
+            <div class="card">
+                <h2>🟢 Active Shift</h2>
+                <div id="activeShiftDisplay">
+                    <p style="text-align: center; color: #999; padding: 40px 0;">No active shift</p>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="card">
+                <h2>⚡ Quick Actions</h2>
+                <button class="action-btn success-btn" onclick="startShift()">🟢 Start Shift</button>
+                <button class="action-btn danger-btn" onclick="endShift()">🔴 End Shift</button>
+                <button class="action-btn" onclick="addCustomer()">➕ Add Customer</button>
+                <button class="action-btn" onclick="addSale()">💰 Add Sale</button>
+                <button class="action-btn" onclick="viewHistory()">📋 View History</button>
+            </div>
+        </div>
+
+        <!-- Leaderboard & Game Tracker -->
+        <div class="dashboard-grid">
+            <div class="card">
+                <h2>🏆 Top Performers</h2>
+                <div id="leaderboard">
+                    <div class="leaderboard-item">
+                        <span class="leaderboard-rank">🥇</span>
+                        <span class="leaderboard-name">Loading...</span>
+                        <span class="leaderboard-stats">-- shifts</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>🎮 Game Tracker</h2>
+                <div class="game-tracker" id="gameTracker">
+                    <div class="player-item">
+                        <span class="offline-dot"></span>
+                        <span>Connecting to game...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <button class="refresh-btn" onclick="refreshData()" title="Refresh Data">🔄</button>
+    </div>
+
+    <script>
+        const CORRECT_CODE = '4182';
+        const API_URL = 'http://localhost:5000/api'; // Change this to your bot's API URL
+
+        // Login
+        function checkCode() {
+            const code = document.getElementById('codeInput').value.trim();
+            const errorMsg = document.getElementById('errorMsg');
+            
+            console.log('Entered code:', code); // Debug
+            
+            if (code === CORRECT_CODE) {
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('dashboard').style.display = 'block';
+                localStorage.setItem('floxmarket_auth', 'true');
+                loadDashboard();
+            } else {
+                errorMsg.style.display = 'block';
+                errorMsg.textContent = '❌ Invalid Code (Must be: 4182)';
+                document.getElementById('codeInput').value = '';
+                setTimeout(() => {
+                    errorMsg.style.display = 'none';
+                }, 3000);
+            }
+        }
+
+        // Check if already logged in
+        window.onload = function() {
+            if (localStorage.getItem('floxmarket_auth') === 'true') {
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('dashboard').style.display = 'block';
+                loadDashboard();
+            }
+        }
+
+        // Logout
+        function logout() {
+            localStorage.removeItem('floxmarket_auth');
+            location.reload();
+        }
+
+        // Load Dashboard Data
+        async function loadDashboard() {
+            await refreshData();
+            // Auto-refresh every 30 seconds
+            setInterval(refreshData, 30000);
+        }
+
+        async function refreshData() {
+            try {
+                // Simulated data - Replace with actual API calls
+                const stats = {
+                    totalShifts: Math.floor(Math.random() * 150) + 50,
+                    activeShifts: Math.floor(Math.random() * 5),
+                    totalCustomers: Math.floor(Math.random() * 500) + 200,
+                    totalSales: Math.floor(Math.random() * 50000) + 10000
+                };
+
+                document.getElementById('totalShifts').textContent = stats.totalShifts;
+                document.getElementById('activeShifts').textContent = stats.activeShifts;
+                document.getElementById('totalCustomers').textContent = stats.totalCustomers;
+                document.getElementById('totalSales').textContent = stats.totalSales + ' R$';
+
+                // Active Shift Display
+                if (stats.activeShifts > 0) {
+                    document.getElementById('activeShiftDisplay').innerHTML = `
+                        <div class="shift-item">
+                            <h4>👑 Host: <span style="color: #667eea;">@Malek</span></h4>
+                            <p>⭐ Co-Host: @Friend</p>
+                            <p>⏱️ Duration: 1h 23m</p>
+                            <p>👥 Customers: 12</p>
+                            <p>💰 Sales: 2,450 R$</p>
+                            <p>🕐 Time: 3:00 PM</p>
+                        </div>
+                    `;
+                } else {
+                    document.getElementById('activeShiftDisplay').innerHTML = `
+                        <p style="text-align: center; color: #999; padding: 40px 0;">No active shift</p>
+                    `;
+                }
+
+                // Leaderboard
+                const leaderboard = [
+                    { rank: '🥇', name: 'Malek', shifts: 45, hours: 120 },
+                    { rank: '🥈', name: 'Alex', shifts: 38, hours: 95 },
+                    { rank: '🥉', name: 'Jordan', shifts: 32, hours: 80 }
+                ];
+
+                document.getElementById('leaderboard').innerHTML = leaderboard.map(player => `
+                    <div class="leaderboard-item">
+                        <span class="leaderboard-rank">${player.rank}</span>
+                        <span class="leaderboard-name">${player.name}</span>
+                        <span class="leaderboard-stats">${player.shifts} shifts · ${player.hours}h</span>
+                    </div>
+                `).join('');
+
+                // Game Tracker
+                const playersOnline = [
+                    { name: 'Malek_gehad26281', online: true },
+                    { name: 'Player2', online: true },
+                    { name: 'Player3', online: false }
+                ];
+
+                document.getElementById('gameTracker').innerHTML = playersOnline.map(player => `
+                    <div class="player-item">
+                        <span class="${player.online ? 'online-dot' : 'offline-dot'}"></span>
+                        <span>${player.name}</span>
+                        <span style="margin-left: auto; color: ${player.online ? '#00c851' : '#999'}">
+                            ${player.online ? 'In Game' : 'Offline'}
+                        </span>
+                    </div>
+                `).join('');
+
+            } catch (error) {
+                console.log('Using demo data - Connect to bot API for real data');
+            }
+        }
+
+        // Quick Actions
+        function startShift() {
+            alert('Start Shift - Connect to bot API to implement');
+        }
+
+        function endShift() {
+            if (confirm('End the current shift?')) {
+                alert('Shift ended - Connect to bot API to implement');
+                refreshData();
+            }
+        }
+
+        function addCustomer() {
+            alert('Customer added - Connect to bot API to implement');
+        }
+
+        function addSale() {
+            const amount = prompt('Enter sale amount (Robux):');
+            if (amount) {
+                alert(`Sale of ${amount} R$ added - Connect to bot API to implement');
+            }
+        }
+
+        function viewHistory() {
+            alert('Shift History - Connect to bot API to implement');
+        }
+
+        // Enter key support
+        document.getElementById('codeInput')?.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                checkCode();
+            }
+        });
+    </script>
+</body>
+</html>
